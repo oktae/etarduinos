@@ -1,4 +1,4 @@
-name: Deploy ETArduinos
+name: Deploy to GCP VM
 
 on:
   push:
@@ -9,7 +9,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup SSH
@@ -19,12 +19,12 @@ jobs:
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Deploy to VM
+      - name: Deploy
         run: |
           ssh -i ~/.ssh/id_rsa ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} << 'EOF'
             cd ~/jsarduinos
             git pull origin main
             docker compose down
             docker compose up -d --build
-            echo "✅ ETArduinos desplegado correctamente"
+            echo "✅ Despliegue completado"
           EOF
